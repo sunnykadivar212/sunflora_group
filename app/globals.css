@@ -2,14 +2,25 @@
 
 @theme inline {
   --font-display: var(--font-barlow-condensed), "Arial Narrow", sans-serif;
-  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-sans: var(--font-albert-sans), var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-serif: var(--font-instrument-serif), Georgia, serif;
 
-  --color-charcoal-950: #0b0d10;
+  --color-charcoal-950: #11100d;
+  --color-charcoal-900: #1a1814;
   --color-concrete-50: #faf8f4;
+  --color-concrete-100: #f2ede4;
+  --color-stone-border: #e2dacd;
+  --color-bronze-600: #9a6b38;
+  --color-bronze-500: #b6834b;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: #faf8f4;
-  color: #0b0d10;
+  color: #11100d;
   font-family: var(--font-sans);
+  overflow-x: clip;
 }
