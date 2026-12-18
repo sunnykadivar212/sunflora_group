@@ -40,6 +40,8 @@ export interface StoneHouseScrollHeroProps {
   topOffset?: string;
   /** Target anchor or URL for the circular explore CTA on the final frame. */
   exploreHref?: string;
+  /** Whether to render the secondary residence case-study and room-stack below the film. */
+  showAfterDetails?: boolean;
 }
 
 const FILM_WEBM =
@@ -740,7 +742,7 @@ const STILE = `
 .stone-house *, .stone-house *::before, .stone-house *::after { box-sizing: border-box; }
 
 /* Balanced scroll run so the architectural film scrubs smoothly without excessive vertical scroll. */
-.stone-house .sh-segment { position: relative; height: 280svh; }
+.stone-house .sh-segment { position: relative; height: 220svh; }
 .stone-house .sh-frame {
   position: sticky;
   top: 0;
@@ -1277,7 +1279,7 @@ const STILE = `
 }
 
 @media (max-width: 767px) {
-  .stone-house .sh-segment { height: 240svh; }
+  .stone-house .sh-segment { height: 190svh; }
   .stone-house .sh-part.sh-left,
   .stone-house .sh-part.sh-right { left: 20px; right: 20px; }
   .stone-house .sh-part.sh-top,
@@ -1339,6 +1341,7 @@ export function StoneHouseScrollHero({
   ctaLabel = "Ask about dates",
   topOffset = "0px",
   exploreHref = `#${ANCHOR_DETAILS}`,
+  showAfterDetails = true,
 }: StoneHouseScrollHeroProps = {}) {
   const calm = useReducedMotion() ?? false;
   const ringId = useId().replace(/:/g, "");
@@ -1904,52 +1907,54 @@ export function StoneHouseScrollHero({
         </div>
       </div>
 
-      <div className="sh-after">
-        <div className="sh-grain" ref={grainAfter} aria-hidden />
-        <motion.div
-          className="sh-next"
-          id={ANCHOR_DETAILS}
-          tabIndex={-1}
-          variants={SEQUENCE}
-          initial={calm ? false : "exit"}
-          whileInView="shown"
-          viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-        >
-          <div className="sh-next-head">
-            <motion.span className="sh-small" variants={PIECE}>
-              Case Study · Morne Clair Residence
-            </motion.span>
-            <motion.h2 className="sh-next-sentence" variants={SEQUENCE}>
-              {["A house shaped", "by what was already here."].map((z) => (
-                <span className="sh-z" key={z}>
-                  <motion.span className="sh-zi" variants={ROW}>
-                    {z}
-                  </motion.span>
-                </span>
+      {showAfterDetails && (
+        <div className="sh-after">
+          <div className="sh-grain" ref={grainAfter} aria-hidden />
+          <motion.div
+            className="sh-next"
+            id={ANCHOR_DETAILS}
+            tabIndex={-1}
+            variants={SEQUENCE}
+            initial={calm ? false : "exit"}
+            whileInView="shown"
+            viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+          >
+            <div className="sh-next-head">
+              <motion.span className="sh-small" variants={PIECE}>
+                Case Study · Morne Clair Residence
+              </motion.span>
+              <motion.h2 className="sh-next-sentence" variants={SEQUENCE}>
+                {["A house shaped", "by what was already here."].map((z) => (
+                  <span className="sh-z" key={z}>
+                    <motion.span className="sh-zi" variants={ROW}>
+                      {z}
+                    </motion.span>
+                  </span>
+                ))}
+              </motion.h2>
+              <motion.p className="sh-next-text" variants={PIECE}>
+                Quarried ridge stone, deep structural timber overhangs, and pocketed hurricane-rated
+                glass engineered for natural cross-ventilation.
+              </motion.p>
+            </div>
+            <motion.dl className="sh-data" variants={SEQUENCE}>
+              {DATA.map(({ title, value, Icon }) => (
+                <motion.div className="sh-datum" key={title} variants={PIECE}>
+                  <Icon size={22} strokeWidth={1.3} aria-hidden />
+                  <dt className="sh-small">{title}</dt>
+                  <dd>{value}</dd>
+                </motion.div>
               ))}
-            </motion.h2>
-            <motion.p className="sh-next-text" variants={PIECE}>
-              Quarried ridge stone, deep structural timber overhangs, and pocketed hurricane-rated
-              glass engineered for natural cross-ventilation.
-            </motion.p>
-          </div>
-          <motion.dl className="sh-data" variants={SEQUENCE}>
-            {DATA.map(({ title, value, Icon }) => (
-              <motion.div className="sh-datum" key={title} variants={PIECE}>
-                <Icon size={22} strokeWidth={1.3} aria-hidden />
-                <dt className="sh-small">{title}</dt>
-                <dd>{value}</dd>
-              </motion.div>
-            ))}
-          </motion.dl>
-        </motion.div>
+            </motion.dl>
+          </motion.div>
 
-        {calm ? (
-          <Stills />
-        ) : (
-          <Residence ctaHref={ctaHref} ctaLabel={ctaLabel} onNavigate={springe} />
-        )}
-      </div>
+          {calm ? (
+            <Stills />
+          ) : (
+            <Residence ctaHref={ctaHref} ctaLabel={ctaLabel} onNavigate={springe} />
+          )}
+        </div>
+      )}
     </section>
   );
 }

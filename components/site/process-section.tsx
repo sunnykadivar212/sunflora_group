@@ -1,67 +1,44 @@
-"use client";
+import { CheckCircle2 } from "lucide-react";
 
-import { useState } from "react";
-import { CheckCircle2, ClipboardCheck, Compass, Hammer, KeyRound } from "lucide-react";
-import { cn } from "@/lib/utils";
-
-const PHASES = [
+const STAGES = [
   {
     step: "01",
-    title: "Site & Feasibility",
-    duration: "Weeks 1–3",
-    description:
-      "Geotechnical core sampling, topographical LiDAR survey, zoning clearance, and transparent open-book cost modeling.",
-    deliverables: [
-      "Soil bearing & slope stability report",
-      "Fixed-benchmark pre-construction budget",
-      "Master schedule & permitting roadmap",
-    ],
-    Icon: Compass,
+    title: "Soil & Vastu Planning",
+    text: "Geotechnical soil testing, daylight orientation, and Vastu-compliant 2/3/4 BHK and Villa floor plans before approval.",
   },
   {
     step: "02",
-    title: "BIM & Structural Prep",
-    duration: "Weeks 4–8",
-    description:
-      "Full Level-350 3D coordination aligning structural steel, post-tensioned concrete, and MEP conduits prior to mobilization.",
-    deliverables: [
-      "Clash-free structural & MEP drawings",
-      "Long-lead glazing & stone procurement",
-      "Value-engineering material sign-off",
-    ],
-    Icon: ClipboardCheck,
+    title: "RCC & Seismic Design",
+    text: "Earthquake-resistant M30–M45 concrete framing with Fe550D steel and concealed plumbing & electrical conduits.",
   },
   {
     step: "03",
-    title: "Precision Construction",
-    duration: "Build Phase",
-    description:
-      "Dedicated site superintendent, weekly photographic progress logs, third-party concrete cylinder testing, and strict OSHA safety audits.",
-    deliverables: [
-      "Weekly milestone & budget variance reports",
-      "Thermal envelope & waterproofing inspections",
-      "Master artisan stone & timber execution",
-    ],
-    Icon: Hammer,
+    title: "Craft & Leak Testing",
+    text: "AAC thermal masonry, acoustic double-glazed windows, and 48-hour waterproofing ponding tests on every slab.",
   },
   {
     step: "04",
-    title: "Commissioning & Warranty",
-    duration: "Handover",
-    description:
-      "Comprehensive systems balancing, as-built digital twin documentation, and a 10-year structural integrity warranty.",
-    deliverables: [
-      "Full HVAC, solar & life-safety commissioning",
-      "Digital as-built manuals & maintenance log",
-      "12-month post-occupancy checkup & 10-yr warranty",
-    ],
-    Icon: KeyRound,
+    title: "On-Time Key Handover",
+    text: "120-point joint inspection, Occupancy Certificate delivery, and a 10-year structural & waterproofing warranty.",
+  },
+] as const;
+
+const BUILD_STANDARDS = [
+  {
+    title: "Structural Reliability",
+    detail: "M30–M45 concrete tested at independent labs with Fe550D seismic reinforcement.",
+  },
+  {
+    title: "Thermal & Acoustic Comfort",
+    detail: "AAC blocks and UPVC/anodized DGU glazing keep interiors cooler and quieter.",
+  },
+  {
+    title: "Transparent RERA Delivery",
+    detail: "Clear carpet-area disclosures, stage-linked payments, and regular photo updates.",
   },
 ] as const;
 
 export function ProcessSection() {
-  const [activeStep, setActiveStep] = useState(0);
-
   return (
     <section
       id="process"
@@ -71,82 +48,48 @@ export function ProcessSection() {
         <div className="grid gap-6 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <span className="text-[11px] font-semibold tracking-[0.18em] text-[#b6834b] uppercase">
-              Delivery Methodology
+              Build Quality &amp; Process
             </span>
-            <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[44px]">
-              Four disciplined stages from bedrock to handover
+            <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[42px]">
+              How we build every home and villa
             </h2>
           </div>
           <p className="text-sm leading-relaxed text-[#f5efe6]/65 lg:col-span-5">
-            Every Sunflora Group build follows an auditable execution sequence—eliminating change-order
-            surprises and compressing on-site schedule risk.
+            From foundation testing to final key handover, every stage follows strict structural,
+            waterproofing, and finish standards.
           </p>
         </div>
 
-        <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          {PHASES.map((phase, idx) => {
-            const Icon = phase.Icon;
-            const active = activeStep === idx;
-            return (
-              <button
-                key={phase.step}
-                type="button"
-                onClick={() => setActiveStep(idx)}
-                className={cn(
-                  "flex flex-col justify-between rounded-xl border p-6 text-left transition-all",
-                  active
-                    ? "border-[#b6834b] bg-[#1b1813]"
-                    : "border-white/10 bg-[#161410] hover:border-white/25",
-                )}
-              >
-                <div>
-                  <div className="flex items-center justify-between">
-                    <span className="font-mono text-xs font-semibold tracking-wider text-[#b6834b]">
-                      PHASE {phase.step}
-                    </span>
-                    <span className="rounded bg-white/5 px-2 py-0.5 text-[10px] font-medium tracking-wider text-[#f5efe6]/70 uppercase">
-                      {phase.duration}
-                    </span>
-                  </div>
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {STAGES.map((stage) => (
+            <div
+              key={stage.step}
+              className="rounded-xl border border-white/10 bg-[#171511] p-6"
+            >
+              <span className="font-mono text-xs font-semibold tracking-wider text-[#b6834b]">
+                STEP {stage.step}
+              </span>
+              <h3 className="mt-3 text-lg font-medium tracking-tight text-[#f5efe6]">
+                {stage.title}
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#f5efe6]/65">{stage.text}</p>
+            </div>
+          ))}
+        </div>
 
-                  <div className="mt-5 flex items-center gap-3">
-                    <span
-                      className={cn(
-                        "flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border transition-colors",
-                        active
-                          ? "border-[#b6834b]/60 bg-[#b6834b]/15 text-[#f5efe6]"
-                          : "border-white/10 bg-white/5 text-[#f5efe6]/70",
-                      )}
-                    >
-                      <Icon className="h-4 w-4" aria-hidden="true" />
-                    </span>
-                    <h3 className="text-lg font-medium tracking-tight text-[#f5efe6]">
-                      {phase.title}
-                    </h3>
-                  </div>
-
-                  <p className="mt-3 text-sm leading-relaxed text-[#f5efe6]/65">
-                    {phase.description}
-                  </p>
-                </div>
-
-                <ul className="mt-5 space-y-2 border-t border-white/10 pt-4">
-                  {phase.deliverables.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2 text-xs leading-snug text-[#f5efe6]/80"
-                    >
-                      <CheckCircle2
-                        className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#b6834b]"
-                        aria-hidden="true"
-                      />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
-              </button>
-            );
-          })}
+        <div className="mt-6 grid gap-4 border-t border-white/10 pt-6 md:grid-cols-3">
+          {BUILD_STANDARDS.map((item) => (
+            <div key={item.title} className="flex items-start gap-3">
+              <CheckCircle2
+                className="mt-0.5 h-4 w-4 shrink-0 text-[#b6834b]"
+                aria-hidden="true"
+              />
+              <div>
+                <h3 className="text-sm font-semibold text-[#f5efe6]">{item.title}</h3>
+                <p className="mt-1 text-xs leading-relaxed text-[#f5efe6]/65">{item.detail}</p>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
