@@ -1,7 +1,16 @@
 "use client";
 
-import { useState } from "react";
-import { ArrowUpRight, MapPin, X } from "lucide-react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "framer-motion";
+import { ArrowUpRight, ChevronLeft, ChevronRight, MapPin, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type ProjectCategory = "All" | "2 BHK" | "3 BHK" | "4 BHK" | "Villas";
@@ -172,13 +181,118 @@ interface ProjectsSectionProps {
 }
 
 export function ProjectsSection({ onSelectInquiry }: ProjectsSectionProps) {
+  const calm = useReducedMotion() ?? false;
   const [filter, setFilter] = useState<ProjectCategory>("All");
   const [selected, setSelected] = useState<ProjectItem | null>(null);
+
+  const sectionRef = useRef<HTMLElement>(null);
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  const [maxTranslate, setMaxTranslate] = useState(0);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
 
   const visibleProjects =
     filter === "All"
       ? PROJECTS
       : PROJECTS.filter((project) => project.typologies.includes(filter));
+
+  const hasOverflow = maxTranslate > 12;
+  const stickyMode = hasOverflow && !calm;
+  const runwayPx = Math.round(maxTranslate * 0.9);
+
+  const { scrollYProgress } = useScroll({
+    target: sectionRef,
+    offset: ["start start", "end end"],
+  });
+
+  const smoothProgress = useSpring(scrollYProgress, {
+    stiffness: 180,
+    damping: 30,
+    mass: 0.35,
+    restDelta: 0.0005,
+  });
+
+  const x = useTransform(smoothProgress, (p) => -p * maxTranslate);
+
+  useMotionValueEvent(smoothProgress, "change", (p) => {
+    if (!stickyMode) return;
+    setCanPrev(p > 0.02);
+    setCanNext(p < 0.98);
+  });
+
+  const measureTrack = useCallback(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+    const overflow = Math.max(0, track.scrollWidth - viewport.clientWidth);
+    setMaxTranslate(overflow);
+    if (overflow <= 12) {
+      setCanPrev(false);
+      setCanNext(false);
+    } else if (calm) {
+      setCanPrev(viewport.scrollLeft > 8);
+      setCanNext(overflow - viewport.scrollLeft > 8);
+    }
+  }, [calm]);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    const track = trackRef.current;
+    if (!viewport || !track) return;
+
+    const raf = requestAnimationFrame(measureTrack);
+    const observer = new ResizeObserver(measureTrack);
+    observer.observe(viewport);
+    observer.observe(track);
+    window.addEventListener("resize", measureTrack);
+
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener("resize", measureTrack);
+    };
+  }, [filter, measureTrack]);
+
+  const handleFilterChange = (category: ProjectCategory) => {
+    setFilter(category);
+    const sec = sectionRef.current;
+    if (sec && stickyMode) {
+      const top = window.scrollY + sec.getBoundingClientRect().top;
+      if (window.scrollY > top) {
+        window.scrollTo({ top, behavior: "smooth" });
+      }
+    }
+    if (calm && viewportRef.current) {
+      viewportRef.current.scrollTo({ left: 0, behavior: "smooth" });
+    }
+  };
+
+  const scrollStep = (direction: "left" | "right") => {
+    if (calm || !stickyMode) {
+      const viewport = viewportRef.current;
+      if (!viewport) return;
+      const step = Math.min(420, viewport.clientWidth * 0.85);
+      viewport.scrollBy({ left: direction === "right" ? step : -step, behavior: "smooth" });
+      return;
+    }
+
+    const sec = sectionRef.current;
+    if (!sec || maxTranslate <= 0) return;
+    const sectionTop = window.scrollY + sec.getBoundingClientRect().top;
+    const totalScrollable = Math.max(1, sec.offsetHeight - window.innerHeight);
+    const currentProgress = Math.min(1, Math.max(0, (window.scrollY - sectionTop) / totalScrollable));
+    const stepFraction = Math.min(0.45, 410 / maxTranslate);
+    const targetProgress = Math.min(
+      1,
+      Math.max(0, currentProgress + (direction === "right" ? stepFraction : -stepFraction)),
+    );
+    window.scrollTo({
+      top: sectionTop + targetProgress * totalScrollable,
+      behavior: "smooth",
+    });
+  };
 
   const handleRequestSimilar = (project: ProjectItem) => {
     setSelected(null);
@@ -201,97 +315,209 @@ export function ProjectsSection({ onSelectInquiry }: ProjectsSectionProps) {
   return (
     <section
       id="projects"
-      className="border-t border-[#e2dacd] bg-[#f2ede4] px-5 py-16 text-[#11100d] sm:px-8 sm:py-20 lg:px-12"
+      ref={sectionRef}
+      style={stickyMode ? { height: `calc(100svh + ${runwayPx}px)` } : undefined}
+      className="relative border-t border-[#e2dacd] bg-[#f2ede4] text-[#11100d]"
     >
-      <div className="mx-auto max-w-[1320px]">
-        <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
-          <div>
-            <span className="text-[11px] font-semibold tracking-[0.18em] text-[#9a6b38] uppercase">
-              Our Developments
-            </span>
-            <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[42px]">
-              Featured Residential &amp; Villa Projects
-            </h2>
-          </div>
+      <div
+        className={
+          stickyMode
+            ? "sticky top-0 flex min-h-[100svh] flex-col justify-center overflow-hidden pt-20 pb-8"
+            : "py-16 sm:py-20"
+        }
+      >
+        <div className="mx-auto w-full max-w-[1320px] px-5 sm:px-8 lg:px-12">
+          <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
+            <div>
+              <span className="text-[11px] font-semibold tracking-[0.18em] text-[#9a6b38] uppercase">
+                Our Developments
+              </span>
+              <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[44px]">
+                Featured Residential &amp;{" "}
+                <span className="font-serif italic text-[#5d5448]">Villa Projects</span>
+              </h2>
+            </div>
 
-          <div
-            className="inline-flex flex-wrap gap-1.5 rounded-lg border border-[#dbd2c3] bg-[#faf8f4] p-1"
-            role="tablist"
-            aria-label="Filter projects by configuration"
-          >
-            {CATEGORIES.map((category) => (
-              <button
-                key={category}
-                type="button"
-                role="tab"
-                aria-selected={filter === category}
-                onClick={() => setFilter(category)}
-                className={cn(
-                  "rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors",
-                  filter === category
-                    ? "bg-[#11100d] text-[#faf8f4]"
-                    : "text-[#574f45] hover:text-[#11100d]",
-                )}
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                className="inline-flex flex-wrap gap-1.5 rounded-lg border border-[#dbd2c3] bg-[#faf8f4] p-1"
+                role="tablist"
+                aria-label="Filter projects by configuration"
               >
-                {category}
-              </button>
-            ))}
+                {CATEGORIES.map((category) => (
+                  <button
+                    key={category}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === category}
+                    onClick={() => handleFilterChange(category)}
+                    className={cn(
+                      "rounded-md px-3.5 py-1.5 text-xs font-medium transition-colors",
+                      filter === category
+                        ? "bg-[#11100d] text-[#faf8f4]"
+                        : "text-[#574f45] hover:text-[#11100d]",
+                    )}
+                  >
+                    {category}
+                  </button>
+                ))}
+              </div>
+
+              {hasOverflow && (
+                <div className="hidden items-center gap-2 sm:flex">
+                  <button
+                    type="button"
+                    onClick={() => scrollStep("left")}
+                    disabled={!canPrev}
+                    aria-label="Previous project"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d6ccbc] bg-[#faf8f4] text-[#11100d] transition-colors hover:border-[#11100d] hover:bg-[#11100d] hover:text-[#faf8f4] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => scrollStep("right")}
+                    disabled={!canNext}
+                    aria-label="Next project"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#d6ccbc] bg-[#faf8f4] text-[#11100d] transition-colors hover:border-[#11100d] hover:bg-[#11100d] hover:text-[#faf8f4] disabled:cursor-not-allowed disabled:opacity-35"
+                  >
+                    <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </div>
+              )}
+            </div>
           </div>
         </div>
 
-        <div className="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {visibleProjects.map((project) => (
-            <article
-              key={project.id}
-              className="group flex flex-col overflow-hidden rounded-xl border border-[#dfd7c9] bg-[#faf8f4] transition-colors hover:border-[#9a6b38]"
-            >
-              <div className="relative aspect-[16/10] overflow-hidden bg-[#1a1814]">
-                <img
-                  src={project.image}
-                  alt={project.alt}
-                  loading="lazy"
-                  decoding="async"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-                <span className="absolute top-3 left-3 rounded bg-[#11100d]/85 px-2.5 py-1 text-[10px] font-semibold tracking-[0.1em] text-[#faf8f4] uppercase">
-                  {project.primaryLabel}
-                </span>
-                <span className="absolute top-3 right-3 rounded bg-[#faf8f4]/95 px-2.5 py-1 text-[10px] font-semibold text-[#11100d]">
-                  {project.status}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between p-5">
-                <div>
-                  <div className="flex items-center justify-between text-xs text-[#6a6054]">
-                    <span className="inline-flex items-center gap-1">
-                      <MapPin className="h-3.5 w-3.5 text-[#9a6b38]" aria-hidden="true" />
-                      {project.location}
+        {/* Scroll-Driven Horizontal Track */}
+        <div
+          ref={viewportRef}
+          onScroll={calm ? measureTrack : undefined}
+          className={cn(
+            "mx-auto mt-8 w-full max-w-[1440px]",
+            stickyMode ? "overflow-hidden" : "no-scrollbar overflow-x-auto",
+          )}
+        >
+          <motion.div
+            ref={trackRef}
+            style={stickyMode ? { x } : undefined}
+            className="flex w-max gap-6 px-5 pb-4 sm:px-8 lg:px-12"
+          >
+            <AnimatePresence mode="popLayout" initial={false}>
+              {visibleProjects.map((project, index) => (
+                <motion.article
+                  layout
+                  key={project.id}
+                  initial={calm ? false : { opacity: 0, y: 18, scale: 0.97 }}
+                  whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, scale: 0.94, transition: { duration: 0.2 } }}
+                  viewport={{ once: true, amount: 0.15 }}
+                  transition={{
+                    duration: 0.45,
+                    delay: Math.min(index * 0.05, 0.2),
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  whileHover={calm ? undefined : { y: -4 }}
+                  className="group flex w-[84vw] shrink-0 flex-col overflow-hidden rounded-xl border border-[#dfd7c9] bg-[#faf8f4] shadow-sm transition-colors hover:border-[#9a6b38] hover:shadow-md sm:w-[355px] lg:w-[390px]"
+                >
+                  <div className="relative aspect-[16/10] overflow-hidden bg-[#1a1814]">
+                    <img
+                      src={project.image}
+                      alt={project.alt}
+                      loading="lazy"
+                      decoding="async"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+                    />
+                    <span className="absolute top-3 left-3 rounded bg-[#11100d]/85 px-2.5 py-1 text-[10px] font-semibold tracking-[0.1em] text-[#faf8f4] uppercase">
+                      {project.primaryLabel}
                     </span>
-                    <span className="font-medium text-[#3c362e]">{project.area}</span>
+                    <span className="absolute top-3 right-3 inline-flex items-center gap-1.5 rounded bg-[#faf8f4]/95 px-2.5 py-1 text-[10px] font-semibold text-[#11100d]">
+                      <span
+                        className={cn(
+                          "h-1.5 w-1.5 rounded-full",
+                          project.status.includes("Ready") || project.status.includes("Delivered")
+                            ? "bg-emerald-600"
+                            : "bg-[#b6834b]",
+                        )}
+                        aria-hidden="true"
+                      />
+                      {project.status}
+                    </span>
                   </div>
-                  <h3 className="mt-2.5 text-lg font-semibold tracking-tight text-[#11100d]">
-                    {project.title}
-                  </h3>
-                  <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#5c5449]">
-                    {project.summary}
-                  </p>
-                </div>
 
-                <div className="mt-4 flex items-center justify-between border-t border-[#e8e1d5] pt-3.5">
-                  <span className="text-[11px] font-medium text-[#6a6054]">{project.units}</span>
-                  <button
-                    type="button"
-                    onClick={() => setSelected(project)}
-                    className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.06em] text-[#11100d] uppercase transition-colors hover:text-[#9a6b38]"
-                  >
-                    <span>View Details</span>
-                    <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </button>
-                </div>
+                  <div className="flex flex-1 flex-col justify-between p-5">
+                    <div>
+                      <div className="flex items-center justify-between text-xs text-[#6a6054]">
+                        <span className="inline-flex items-center gap-1">
+                          <MapPin className="h-3.5 w-3.5 text-[#9a6b38]" aria-hidden="true" />
+                          {project.location}
+                        </span>
+                        <span className="font-medium text-[#3c362e]">{project.area}</span>
+                      </div>
+                      <h3 className="mt-2.5 text-lg font-semibold tracking-tight text-[#11100d]">
+                        {project.title}
+                      </h3>
+                      <p className="mt-1.5 line-clamp-2 text-sm leading-relaxed text-[#5c5449]">
+                        {project.summary}
+                      </p>
+                    </div>
+
+                    <div className="mt-4 flex items-center justify-between border-t border-[#e8e1d5] pt-3.5">
+                      <span className="text-[11px] font-medium text-[#6a6054]">{project.units}</span>
+                      <button
+                        type="button"
+                        onClick={() => setSelected(project)}
+                        className="inline-flex items-center gap-1 text-xs font-semibold tracking-[0.06em] text-[#11100d] uppercase transition-colors hover:text-[#9a6b38]"
+                      >
+                        <span>View Details</span>
+                        <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                      </button>
+                    </div>
+                  </div>
+                </motion.article>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+
+        {/* Scroll Progress Bar & Navigation */}
+        <div className="mx-auto mt-3 flex w-full max-w-[1320px] items-center justify-between gap-4 px-5 sm:px-8 lg:px-12">
+          <div className="h-[2px] flex-1 overflow-hidden rounded-full bg-[#dfd7c9]">
+            <motion.div
+              className="h-full origin-left bg-[#9a6b38]"
+              style={{
+                scaleX: stickyMode ? smoothProgress : 1,
+              }}
+            />
+          </div>
+          <div className="flex items-center gap-3 text-[11px] font-medium text-[#6a6054]">
+            <span>
+              {visibleProjects.length} {visibleProjects.length === 1 ? "project" : "projects"}
+              {stickyMode ? " · Keep scrolling to explore" : ""}
+            </span>
+            {hasOverflow && (
+              <div className="flex items-center gap-1.5 sm:hidden">
+                <button
+                  type="button"
+                  onClick={() => scrollStep("left")}
+                  disabled={!canPrev}
+                  aria-label="Previous project"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d6ccbc] bg-[#faf8f4] text-[#11100d] disabled:opacity-35"
+                >
+                  <ChevronLeft className="h-4 w-4" aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => scrollStep("right")}
+                  disabled={!canNext}
+                  aria-label="Next project"
+                  className="flex h-8 w-8 items-center justify-center rounded-full border border-[#d6ccbc] bg-[#faf8f4] text-[#11100d] disabled:opacity-35"
+                >
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
+                </button>
               </div>
-            </article>
-          ))}
+            )}
+          </div>
         </div>
       </div>
 

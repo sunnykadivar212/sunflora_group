@@ -1,25 +1,29 @@
-import { CheckCircle2 } from "lucide-react";
+import { CheckCircle2, Compass, KeyRound, Layers, ShieldCheck } from "lucide-react";
 
 const STAGES = [
   {
     step: "01",
     title: "Soil & Vastu Planning",
     text: "Geotechnical soil testing, daylight orientation, and Vastu-compliant 2/3/4 BHK and Villa floor plans before approval.",
+    Icon: Compass,
   },
   {
     step: "02",
     title: "RCC & Seismic Design",
     text: "Earthquake-resistant M30–M45 concrete framing with Fe550D steel and concealed plumbing & electrical conduits.",
+    Icon: Layers,
   },
   {
     step: "03",
     title: "Craft & Leak Testing",
     text: "AAC thermal masonry, acoustic double-glazed windows, and 48-hour waterproofing ponding tests on every slab.",
+    Icon: ShieldCheck,
   },
   {
     step: "04",
     title: "On-Time Key Handover",
     text: "120-point joint inspection, Occupancy Certificate delivery, and a 10-year structural & waterproofing warranty.",
+    Icon: KeyRound,
   },
 ] as const;
 
@@ -50,8 +54,9 @@ export function ProcessSection() {
             <span className="text-[11px] font-semibold tracking-[0.18em] text-[#b6834b] uppercase">
               Build Quality &amp; Process
             </span>
-            <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[42px]">
-              How we build every home and villa
+            <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[44px]">
+              How we build every{" "}
+              <span className="font-serif italic text-[#e7c496]">home and villa</span>
             </h2>
           </div>
           <p className="text-sm leading-relaxed text-[#f5efe6]/65 lg:col-span-5">
@@ -61,23 +66,26 @@ export function ProcessSection() {
         </div>
 
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-          {STAGES.map((stage) => (
+          {STAGES.map(({ step, title, text, Icon }) => (
             <div
-              key={stage.step}
-              className="rounded-xl border border-white/10 bg-[#171511] p-6"
+              key={step}
+              className="group rounded-xl border border-white/10 bg-[#171511] p-6 transition-colors hover:border-[#b6834b]/60"
             >
-              <span className="font-mono text-xs font-semibold tracking-wider text-[#b6834b]">
-                STEP {stage.step}
-              </span>
-              <h3 className="mt-3 text-lg font-medium tracking-tight text-[#f5efe6]">
-                {stage.title}
-              </h3>
-              <p className="mt-2 text-sm leading-relaxed text-[#f5efe6]/65">{stage.text}</p>
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-semibold tracking-wider text-[#b6834b]">
+                  STEP {step}
+                </span>
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-[#b6834b]">
+                  <Icon className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </div>
+              <h3 className="mt-4 text-lg font-medium tracking-tight text-[#f5efe6]">{title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-[#f5efe6]/65">{text}</p>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 grid gap-4 border-t border-white/10 pt-6 md:grid-cols-3">
+        <div className="mt-8 grid gap-6 border-t border-white/10 pt-7 md:grid-cols-3">
           {BUILD_STANDARDS.map((item) => (
             <div key={item.title} className="flex items-start gap-3">
               <CheckCircle2

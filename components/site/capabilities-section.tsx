@@ -1,12 +1,13 @@
 "use client";
 
+import { motion } from "framer-motion";
 import { ArrowRight, Building2, Check, Compass, Home, Maximize2 } from "lucide-react";
 
 const METRICS = [
-  { value: "18+ Years", label: "Residential & Villa Craft" },
-  { value: "1,450+", label: "Homes & Villas Delivered" },
-  { value: "100%", label: "RERA & Clear-Title Projects" },
-  { value: "10-Year", label: "Structural & Leak Warranty" },
+  { value: "18+ Years", label: "Residential & Villa Craft", sub: "Established engineering track record" },
+  { value: "1,450+", label: "Homes & Villas Delivered", sub: "Across 14 gated communities" },
+  { value: "100%", label: "RERA & Clear-Title", sub: "Major bank home-loan approved" },
+  { value: "10-Year", label: "Structural Warranty", sub: "RCC frame & waterproofing cover" },
 ] as const;
 
 const TYPOLOGIES = [
@@ -88,12 +89,13 @@ export function CapabilitiesSection({ onSelectTypology }: CapabilitiesSectionPro
   return (
     <>
       {/* Clean bridge strip continuing from hero handover */}
-      <div className="border-t border-white/10 bg-[#11100d] px-5 py-10 text-[#f5efe6] sm:px-8 lg:px-12">
+      <div className="border-t border-white/10 bg-[#11100d] px-5 py-11 text-[#f5efe6] sm:px-8 lg:px-12">
         <dl className="mx-auto grid max-w-[1320px] grid-cols-2 gap-6 sm:grid-cols-4">
           {METRICS.map((item) => (
-            <div key={item.label} className="border-l border-white/15 pl-4">
+            <div key={item.label} className="border-l border-[#b6834b]/45 pl-4">
               <dt className="text-2xl font-semibold tracking-tight sm:text-3xl">{item.value}</dt>
-              <dd className="mt-1 text-xs text-[#f5efe6]/65">{item.label}</dd>
+              <dd className="mt-1 text-xs font-medium text-[#f5efe6]/85">{item.label}</dd>
+              <dd className="mt-0.5 text-[11px] text-[#f5efe6]/50">{item.sub}</dd>
             </div>
           ))}
         </dl>
@@ -110,28 +112,35 @@ export function CapabilitiesSection({ onSelectTypology }: CapabilitiesSectionPro
               <span className="text-[11px] font-semibold tracking-[0.18em] text-[#9a6b38] uppercase">
                 Homes We Build
               </span>
-              <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[42px]">
-                2 BHK, 3 BHK, 4 BHK &amp; Luxury Villas
+              <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[44px] lg:leading-[1.08]">
+                2 BHK, 3 BHK, 4 BHK &amp;{" "}
+                <span className="font-serif italic text-[#5d5448]">Luxury Villas</span>
               </h2>
             </div>
             <p className="text-[15px] leading-relaxed text-[#4f483f] lg:col-span-5">
-              Every Sunflora Group home is built around practical carpet area, natural daylight,
-              earthquake-resistant RCC framing, and lasting materials.
+              Every Sunflora Group residence is designed around practical carpet area, natural
+              daylight, earthquake-resistant RCC framing, and enduring materials.
             </p>
           </div>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {TYPOLOGIES.map(({ code, title, areaRange, summary, specs, Icon }) => (
-              <article
+            {TYPOLOGIES.map(({ code, title, areaRange, summary, specs, Icon }, index) => (
+              <motion.article
                 key={code}
-                className="flex flex-col justify-between rounded-xl border border-[#e2dacd] bg-white p-6 transition-colors hover:border-[#9a6b38]"
+                initial={{ opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.45, delay: index * 0.06 }}
+                className="group flex flex-col justify-between rounded-xl border border-[#e2dacd] bg-white p-6 shadow-xs transition-all hover:-translate-y-0.5 hover:border-[#9a6b38] hover:shadow-md"
               >
                 <div>
                   <div className="flex items-center justify-between">
                     <span className="rounded bg-[#11100d] px-2.5 py-1 font-mono text-[11px] font-semibold tracking-[0.1em] text-[#faf8f4]">
                       {code}
                     </span>
-                    <Icon className="h-4 w-4 text-[#9a6b38]" aria-hidden="true" />
+                    <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#f2ede4] text-[#9a6b38] transition-colors group-hover:bg-[#11100d] group-hover:text-[#faf8f4]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
                   </div>
 
                   <h3 className="mt-4 text-lg font-semibold tracking-tight text-[#11100d]">
@@ -159,10 +168,13 @@ export function CapabilitiesSection({ onSelectTypology }: CapabilitiesSectionPro
                     className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold tracking-[0.06em] text-[#11100d] uppercase transition-colors hover:text-[#9a6b38]"
                   >
                     <span>Request Floor Plan</span>
-                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    <ArrowRight
+                      className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5"
+                      aria-hidden="true"
+                    />
                   </button>
                 </div>
-              </article>
+              </motion.article>
             ))}
           </div>
         </div>

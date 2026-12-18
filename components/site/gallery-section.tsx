@@ -196,8 +196,9 @@ export function GallerySection({ onSelectFloorPlan }: GallerySectionProps) {
             <span className="text-[11px] font-semibold tracking-[0.18em] text-[#9a6b38] uppercase">
               Floor-Plan &amp; Space Gallery
             </span>
-            <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[42px]">
-              Step inside our homes &amp; villas
+            <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[44px]">
+              Step inside our{" "}
+              <span className="font-serif italic text-[#5d5448]">homes &amp; villas</span>
             </h2>
           </div>
 
@@ -252,7 +253,7 @@ export function GallerySection({ onSelectFloorPlan }: GallerySectionProps) {
           <button
             type="button"
             onClick={handleRequestPlan}
-            className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tracking-[0.06em] text-[#11100d] uppercase transition-colors hover:text-[#9a6b38]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-[#11100d] px-4 py-2 text-[11px] font-semibold tracking-[0.08em] text-[#faf8f4] uppercase transition-colors hover:bg-[#2a261f]"
           >
             <span>Get {current.label} Floor Plan</span>
             <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

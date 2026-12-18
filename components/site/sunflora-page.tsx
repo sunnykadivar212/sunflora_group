@@ -7,6 +7,7 @@ import { CapabilitiesSection } from "@/components/site/capabilities-section";
 import { GallerySection } from "@/components/site/gallery-section";
 import { ProjectsSection } from "@/components/site/projects-section";
 import { ProcessSection } from "@/components/site/process-section";
+import { FaqReviewsSection } from "@/components/site/faq-reviews-section";
 import { ContactFooter } from "@/components/site/contact-footer";
 
 export function SunfloraPage() {
@@ -44,6 +45,7 @@ export function SunfloraPage() {
         <GallerySection onSelectFloorPlan={handleSelectTypology} />
         <ProjectsSection onSelectInquiry={handleSelectProject} />
         <ProcessSection />
+        <FaqReviewsSection />
       </main>
       <ContactFooter
         selectedSector={selectedSector}

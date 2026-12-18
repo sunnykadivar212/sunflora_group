@@ -25,6 +25,14 @@ body {
   overflow-x: clip;
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* Card Fan Carousel layout & responsive card sizing */
 .fan-layout {
   height: min(22rem, 70vh);

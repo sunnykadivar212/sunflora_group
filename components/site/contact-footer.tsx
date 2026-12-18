@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
-import { ArrowRight, CheckCircle2, Clock, Mail, MapPin, Phone, Shield } from "lucide-react";
+import { ArrowRight, ArrowUp, CheckCircle2, Clock, Mail, MapPin, Phone, Shield } from "lucide-react";
 
 const HOME_TYPES = [
   "2 BHK Residence",
@@ -52,8 +52,9 @@ export function ContactFooter({
               <span className="text-[11px] font-semibold tracking-[0.18em] text-[#9a6b38] uppercase">
                 Enquiries &amp; Site Visits
               </span>
-              <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[42px] lg:leading-[1.1]">
-                Schedule a visit with Sunflora Group
+              <h2 className="mt-2.5 text-3xl font-normal tracking-[-0.03em] sm:text-4xl lg:text-[44px] lg:leading-[1.08]">
+                Schedule a visit with{" "}
+                <span className="font-serif italic text-[#5d5448]">Sunflora Group</span>
               </h2>
               <p className="mt-4 max-w-md text-[15px] leading-relaxed text-[#4f483f]">
                 Request floor plans, pricing sheets, or book a guided tour of our 2 BHK, 3 BHK, 4
@@ -65,21 +66,31 @@ export function ContactFooter({
                   <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-[#9a6b38]" aria-hidden="true" />
                   <div>
                     <dt className="font-semibold text-[#11100d]">Experience Center</dt>
-                    <dd className="text-[#5c5449]">Sunflora House, 440 Ridgeway Avenue</dd>
+                    <dd className="text-[#5c5449]">
+                      Sunflora House, Sindhu Bhavan Corporate Enclave
+                    </dd>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Phone className="mt-0.5 h-4 w-4 shrink-0 text-[#9a6b38]" aria-hidden="true" />
                   <div>
                     <dt className="font-semibold text-[#11100d]">Sales &amp; Advisory</dt>
-                    <dd className="text-[#5c5449]">+1 (305) 555-0194</dd>
+                    <dd className="text-[#5c5449]">
+                      <a href="tel:+916353475855" className="hover:text-[#11100d]">
+                        +91 63534 75855
+                      </a>
+                    </dd>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-[#9a6b38]" aria-hidden="true" />
                   <div>
                     <dt className="font-semibold text-[#11100d]">Email</dt>
-                    <dd className="text-[#5c5449]">homes@sunfloragroup.com</dd>
+                    <dd className="text-[#5c5449]">
+                      <a href="mailto:legal@sunfloragroup.in" className="hover:text-[#11100d]">
+                        legal@sunfloragroup.in
+                      </a>
+                    </dd>
                   </div>
                 </div>
                 <div className="flex items-start gap-3">
@@ -219,31 +230,170 @@ export function ContactFooter({
         </div>
       </section>
 
-      <footer className="border-t border-white/10 bg-[#11100d] px-5 py-8 text-[#f5efe6] sm:px-8 lg:px-12">
-        <div className="mx-auto flex max-w-[1320px] flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-          <div>
-            <span className="text-xs font-semibold tracking-[0.2em] uppercase">Sunflora Group</span>
-            <p className="mt-1 text-xs text-[#f5efe6]/55">
-              2 BHK · 3 BHK · 4 BHK Residences &amp; Luxury Villas
-            </p>
+      <footer className="border-t border-white/10 bg-[#11100d] text-[#f5efe6]">
+        <div className="mx-auto max-w-[1320px] px-5 pt-14 pb-10 sm:px-8 lg:px-12">
+          <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4 lg:gap-10">
+            {/* Brand Column */}
+            <div className="min-w-0">
+              <a href="#showcase" className="inline-flex items-center gap-3.5">
+                <img
+                  src="/logos/sg-mark-white.png"
+                  alt="Sunflora Group SG mark"
+                  className="h-8 w-auto shrink-0 object-contain"
+                />
+                <div className="border-l border-white/15 pl-3.5 leading-none">
+                  <span className="block text-sm font-semibold tracking-[0.22em] uppercase">
+                    Sunflora Group
+                  </span>
+                  <span className="mt-1 block text-[10px] tracking-[0.14em] text-[#f5efe6]/60 uppercase">
+                    2 · 3 · 4 BHK &amp; Villas
+                  </span>
+                </div>
+              </a>
+
+              <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#f5efe6]/65">
+                Designing and building Vastu-aligned 2 BHK, 3 BHK, 4 BHK residences and independent
+                stone villas backed by RERA compliance and a 10-year structural warranty.
+              </p>
+
+              <div className="mt-5 flex flex-wrap gap-2 text-[11px] font-medium text-[#f5efe6]/80">
+                <span className="rounded border border-white/15 bg-white/5 px-2.5 py-1">
+                  RERA Registered
+                </span>
+                <span className="rounded border border-white/15 bg-white/5 px-2.5 py-1">
+                  10-Yr Warranty
+                </span>
+                <span className="rounded border border-white/15 bg-white/5 px-2.5 py-1">
+                  Bank Loan Approved
+                </span>
+              </div>
+            </div>
+
+            {/* Homes We Build */}
+            <div className="min-w-0">
+              <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#b6834b] uppercase">
+                Homes &amp; Villas
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#f5efe6]/75">
+                <li>
+                  <a
+                    href="#capabilities"
+                    onClick={() => onSectorChange("2 BHK Residence")}
+                    className="transition-colors hover:text-[#f5efe6]"
+                  >
+                    2 BHK Residences (1,150–1,380 sq ft)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#capabilities"
+                    onClick={() => onSectorChange("3 BHK Residence")}
+                    className="transition-colors hover:text-[#f5efe6]"
+                  >
+                    3 BHK Family Homes (1,650–2,150 sq ft)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#capabilities"
+                    onClick={() => onSectorChange("4 BHK Residence")}
+                    className="transition-colors hover:text-[#f5efe6]"
+                  >
+                    4 BHK Sky Suites (2,450–3,150 sq ft)
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#capabilities"
+                    onClick={() => onSectorChange("Luxury Villa")}
+                    className="transition-colors hover:text-[#f5efe6]"
+                  >
+                    Independent Villas (3,600–6,200+ sq ft)
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Quick Navigation */}
+            <div className="min-w-0">
+              <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#b6834b] uppercase">
+                Navigation
+              </h3>
+              <ul className="mt-4 space-y-2.5 text-sm text-[#f5efe6]/75">
+                <li>
+                  <a href="#showcase" className="transition-colors hover:text-[#f5efe6]">
+                    Villa Showcase
+                  </a>
+                </li>
+                <li>
+                  <a href="#gallery" className="transition-colors hover:text-[#f5efe6]">
+                    Floor-Plan Gallery
+                  </a>
+                </li>
+                <li>
+                  <a href="#projects" className="transition-colors hover:text-[#f5efe6]">
+                    Featured Projects
+                  </a>
+                </li>
+                <li>
+                  <a href="#process" className="transition-colors hover:text-[#f5efe6]">
+                    Build Quality
+                  </a>
+                </li>
+                <li>
+                  <a href="#faq" className="transition-colors hover:text-[#f5efe6]">
+                    Reviews &amp; FAQ
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Experience Center Contact */}
+            <div className="min-w-0">
+              <h3 className="text-[11px] font-semibold tracking-[0.18em] text-[#b6834b] uppercase">
+                Experience Center
+              </h3>
+              <ul className="mt-4 space-y-3 text-sm text-[#f5efe6]/75">
+                <li className="flex items-start gap-2.5">
+                  <MapPin className="mt-1 h-3.5 w-3.5 shrink-0 text-[#b6834b]" aria-hidden="true" />
+                  <span>Sunflora House, Sindhu Bhavan Corporate Enclave</span>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Phone className="h-3.5 w-3.5 shrink-0 text-[#b6834b]" aria-hidden="true" />
+                  <a href="tel:+916353475855" className="transition-colors hover:text-[#f5efe6]">
+                    +91 63534 75855
+                  </a>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Mail className="h-3.5 w-3.5 shrink-0 text-[#b6834b]" aria-hidden="true" />
+                  <a
+                    href="mailto:legal@sunfloragroup.in"
+                    className="transition-colors hover:text-[#f5efe6]"
+                  >
+                    legal@sunfloragroup.in
+                  </a>
+                </li>
+                <li className="flex items-center gap-2.5">
+                  <Clock className="h-3.5 w-3.5 shrink-0 text-[#b6834b]" aria-hidden="true" />
+                  <span>Daily, 9:30 AM – 6:30 PM</span>
+                </li>
+              </ul>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-6 text-xs text-[#f5efe6]/65">
-            <a href="#capabilities" className="hover:text-[#f5efe6]">
-              Residences
-            </a>
-            <a href="#gallery" className="hover:text-[#f5efe6]">
-              Gallery
-            </a>
-            <a href="#projects" className="hover:text-[#f5efe6]">
-              Projects
-            </a>
-            <a href="#process" className="hover:text-[#f5efe6]">
-              Quality
-            </a>
-            <a href="#contact" className="hover:text-[#f5efe6]">
-              Contact
-            </a>
-            <span className="text-[#f5efe6]/40">&copy; {CURRENT_YEAR} Sunflora Group</span>
+
+          {/* Bottom Legal & Back to Top Bar */}
+          <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#f5efe6]/55 sm:flex-row sm:items-center">
+            <p>&copy; {CURRENT_YEAR} Sunflora Group. All rights reserved.</p>
+            <div className="flex flex-wrap items-center gap-6">
+              <span>M30–M45 Seismic RCC · 5-Layer Waterproofing</span>
+              <a
+                href="#showcase"
+                className="inline-flex items-center gap-1.5 font-medium text-[#f5efe6]/80 transition-colors hover:text-[#f5efe6]"
+              >
+                <span>Back to top</span>
+                <ArrowUp className="h-3.5 w-3.5 text-[#b6834b]" aria-hidden="true" />
+              </a>
+            </div>
           </div>
         </div>
       </footer>
